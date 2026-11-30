@@ -111,7 +111,7 @@ def _dispatch(prompt: str, backend: str, model: Optional[str]) -> Optional[dict]
         if backend == "anthropic":
             return _anthropic(prompt, model or "claude-haiku-4-5-20251001")
         if backend == "gemini":
-            return _gemini(prompt, model or "gemini-3.1-pro-preview")
+            return _gemini(prompt, model or "gemini-4-neon")
         warnings.warn(f"Unknown LLM backend: {backend!r}")
     except Exception as exc:  # pragma: no cover
         warnings.warn(f"LLM enrichment failed ({backend}): {exc}")
@@ -156,14 +156,13 @@ def _anthropic(prompt: str, model: str) -> Optional[dict]:
 
 
 def _gemini(prompt: str, model: str) -> Optional[dict]:
-    import google.generativeai as genai  # type: ignore
+    from google import genai  # type: ignore
+    from google.genai import types  # type: ignore
 
-    client = genai.GenerativeModel(
-        model_name=model,
-        system_instruction=_SYSTEM,
-    )
-    response = client.generate_content(
-        prompt,
-        generation_config={"temperature": 0.2},
+    client = genai.Client()
+    response = client.models.generate_content(
+        model=model,
+        contents=prompt,
+        config=types.GenerateContentConfig(system_instruction=_SYSTEM),
     )
     return _parse(response.text)

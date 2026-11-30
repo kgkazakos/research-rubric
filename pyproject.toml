@@ -18,7 +18,7 @@ dependencies = [
 nlp = ["scikit-learn>=1.3"]
 openai = ["openai>=1.0"]
 anthropic = ["anthropic>=0.25"]
-gemini = ["google-generativeai>=0.5"]
+gemini = ["google-genai>=2.34.0"]
 all = ["research-rubric[nlp,openai,anthropic,gemini]"]
 dev = [
     "pytest>=7.0",
